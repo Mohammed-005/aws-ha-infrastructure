@@ -1,0 +1,67 @@
+---
+- name: Configure Nginx on private EC2 instances
+  hosts: aws_ec2
+  become: true
+
+  vars:
+    nginx_package_dir: "{{ playbook_dir }}/packages"
+
+  tasks:
+    - name: Copy Nginx packages
+      ansible.builtin.copy:
+        src: "{{ nginx_package_dir }}/{{ item }}"
+        dest: "/tmp/{{ item | basename }}"
+        mode: "0644"
+      loop:
+        - nginx-common.deb
+        - nginx.deb
+
+    - name: Install Nginx offline
+      ansible.builtin.apt:
+        deb: "/tmp/{{ item }}"
+        state: present
+      loop:
+        - nginx-common.deb
+        - nginx.deb
+
+    - name: Configure Nginx to listen on port 8080
+      ansible.builtin.copy:
+        dest: /etc/nginx/sites-available/default
+        content: |
+          server {
+            listen 8080 default_server;
+            listen [::]:8080 default_server;
+
+            root /var/www/html;
+            index index.html index.nginx-debian.html;
+
+            location / {
+              try_files $uri $uri/ =404;
+            }
+
+            location /health {
+              default_type text/plain;
+              return 200 "healthy\n";
+            }
+          }
+      notify: Restart Nginx
+
+    - name: Deploy custom website
+      copy:
+        src: index.html
+        dest: /var/www/html/index.html
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: Ensure Nginx is enabled and running
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+
+  handlers:
+    - name: Restart Nginx
+      ansible.builtin.service:
+        name: nginx
+        state: restarted

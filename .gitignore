@@ -1,0 +1,34 @@
+# Terraform
+**/.terraform/*
+terraform.tfstate.d/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+
+# Sensitive configuration
+*.tfvars
+*.tfvars.json
+.env
+.env.*
+
+# Ansible
+*.retry
+
+# Local packages
+*.deb
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Editor files
+.vscode/
+.idea/
+
+#Local Ansible inventory
+inventory.ini
+
+aws_ec2.yml

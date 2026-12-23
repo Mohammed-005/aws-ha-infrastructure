@@ -1,0 +1,23 @@
+plugin: amazon.aws.aws_ec2
+
+regions:
+  - ap-southeast-2
+
+filters:
+  instance-state-name: running
+  "tag:aws:autoscaling:groupName": aws-ha-asg
+
+hostnames:
+  - instance-id
+
+keyed_groups:
+  - key: tags.Name
+    prefix: name
+  - key: placement.availability_zone
+    prefix: az
+
+compose:
+  ansible_host: instance_id
+  ansible_connection: "'amazon.aws.aws_ssm'"
+  ansible_aws_ssm_region: "'ap-southeast-2'"
+  ansible_aws_ssm_bucket_name: "'YOUR S3 BUCKET NAME'"
