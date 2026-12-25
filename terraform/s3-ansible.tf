@@ -24,10 +24,40 @@ resource "aws_vpc_endpoint" "s3" {
   vpc_endpoint_type = "Gateway"
 
   route_table_ids = [
-    aws_vpc.main.default_route_table_id
+    aws_route_table.private.id
   ]
 
   tags = {
     Name = "${var.project_name}-s3-endpoint"
   }
+}
+
+resource "aws_s3_object" "nginx_common" {
+  bucket = aws_s3_bucket.ansible_transfers.id
+  key    = "nginx/nginx-common.deb"
+
+  source = "${path.module}/../ansible/packages/nginx-common.deb"
+  etag   = filemd5("${path.module}/../ansible/packages/nginx-common.deb")
+
+  content_type = "application/vnd.debian.binary-package"
+}
+
+resource "aws_s3_object" "nginx" {
+  bucket = aws_s3_bucket.ansible_transfers.id
+  key    = "nginx/nginx.deb"
+
+  source = "${path.module}/../ansible/packages/nginx.deb"
+  etag   = filemd5("${path.module}/../ansible/packages/nginx.deb")
+
+  content_type = "application/vnd.debian.binary-package"
+}
+
+resource "aws_s3_object" "website" {
+  bucket = aws_s3_bucket.ansible_transfers.id
+  key    = "nginx/index.html"
+
+  source = "${path.module}/../ansible/index.html"
+  etag   = filemd5("${path.module}/../ansible/index.html")
+
+  content_type = "text/html"
 }
